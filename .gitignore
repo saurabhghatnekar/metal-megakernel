@@ -1,0 +1,11 @@
+/target/
+/models/
+/.venv/
+/third_party/
+/results/
+/paper/
+/docs/
+.DS_Store
+*.tar.gz
+__pycache__/
+*.pyc
