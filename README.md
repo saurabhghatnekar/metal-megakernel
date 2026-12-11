@@ -6,6 +6,8 @@ Deadlock-free cooperative persistent GPU megakernels, Metal 3/4 dispatch spectru
 - **Zero Python at runtime** and **zero lossy weight re-quantization** (zero-copy POSIX `mmap`, lossless FP16-SWAR W12, Cauchy–Schwarz certified exact two-stage LM head).
 - **Full Metal 3/4 dispatch spectrum** sharing bit-identical inline MSL math across `T1a` (Metal 3), `T1b` (Metal 4 Unified Encoder + `MTLResidencySet`), `T2b` (GPU-Driven Dynamic ICB), `T3` (Occupancy-Certified Persistent Megakernel), and `T3+` (VSync-Bounded Chained Persistent).
 
+![metal-megakernel Benchmarks on Apple Silicon (M2 Max)](assets/benchmarks.png)
+
 ## Quick Start (macOS 15+ / Metal 4 on macOS 26+, Rust)
 
 ```bash
