@@ -1,0 +1,150 @@
+========================================================================
+Apple Silicon Cross-Chip Megakernel Suite
+  Chip     : Apple M3 (10 GPU cores, 8 GiB UMA)
+  macOS    : 27.2.1 (26B131)
+  Commit   : 62ddd2b
+  Log      : results/cross_chip_apple_m3_20261211_142251.log
+  JSON     : results/cross_chip_apple_m3_20261211_142251.json
+========================================================================
+[1/5] Building release binaries (zero external Rust crates)...
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.06s
+[2/5] Running Phase 0: metal-progress-probe...
+================================================================================
+PHASE 0: APPLE SILICON METAL MEGAKERNEL & FORWARD-PROGRESS MICROBENCHMARK
+================================================================================
+Device: Apple M3 | UnifiedMem=1 | Metal4=1 | MaxWorkingSet=5.33 GiB | MaxTGMem=32768 B | SIMD=32
+Pipeline limits: lowreg maxTG=1024 (staticTG=16B) | highreg(64f) maxTG=1024 (staticTG=16B)
+
+=== PROBE A1: CO-RESIDENCY & FORWARD-PROGRESS CLIFF (G_max) ===
+(64 consecutive sense-reversing global barriers, max_spin=1_500_000, bounded timeout)
+RegProfile  TG_sz  TG_mem |    G_probe G_max_live TimedOut   CohErrs    GPU_ms
+--------------------------------------------------------------------------------
+low            32      0K |  880 (over:950)    880->881    0/1           0   35.809
+low            64      0K |  480 (over:480)    480->480    0/1           0    0.993
+low           128      0K |  240 (over:240)    240->240    0/1           0    0.298
+low           256      0K |  120 (over:120)    120->120    0/1           0    0.185
+low           256      8K |   90 (over: 90)     90-> 90    0/1           0    0.138
+low           256     16K |   40 (over: 40)     40-> 40    0/1           0    0.090
+low           256     32K |   20 (over: 20)     20-> 20    0/1           0    0.082
+low           512      0K |   60 (over: 60)     60-> 60    0/1           0    0.144
+low           512     16K |   40 (over: 40)     40-> 40    0/1           0    0.103
+low           512     32K |   20 (over: 20)     20-> 20    0/1           0    0.083
+low          1024      0K |   30 (over: 30)     30-> 30    0/1           0    0.131
+high           64      0K |  480 (over:480)    480->480    0/1           0   29.383
+high          128      0K |  240 (over:240)    240->240    0/1           0   25.820
+high          256      0K |  120 (over:120)    120->120    0/1           0   25.551
+high          256     16K |   40 (over: 40)     40-> 40    0/1           0    2.185
+high          512      0K |   60 (over: 60)     60-> 60    0/1           0   25.442
+
+=== PROBE A2: CROSS-THREADGROUP DEVICE MEMORY COHERENCE ABLATION ===
+(128B L1-prewarmed neighbor ping-pong across G=64 TGs x 64 barriers, 20 trials)
+  plain device, NO device fence           : coherence_errs=0        timeouts=0   avg_gpu=0.126 ms
+  plain device, WITH seq_cst dev fence    : coherence_errs=0        timeouts=0   avg_gpu=0.126 ms
+  coherent(device), NO device fence       : coherence_errs=0        timeouts=0   avg_gpu=0.126 ms
+  coherent(device), WITH seq_cst fence    : coherence_errs=0        timeouts=0   avg_gpu=0.126 ms
+
+=== PROBE B: 5-TIER METAL DISPATCH & SYNC SPECTRUM (TG=256, PSO G_max: T3a=120, T3b=120) ===
+(every tier of a workload runs at G = 0.85 x the G_max certified for that workload)
+
+--- Workload: Pure Sync Floor (48 stages, 0 B) ---
+  Workload G_max: T3a=120, T3b=120 -> G=102
+  Tier                         |   GPU_p50   GPU_p90   GPU_p99 |  Wall_p50  us/stage |    MaxDiff TO/Err
+  ------------------------------------------------------------------------------------------------------
+  T0: M3 Multi-Encoder         |   0.057ms   0.057ms   0.057ms |   0.278ms    1.18us |     0.00e0      0
+  T1a: M3 Single-Enc+Barrier   |   0.057ms   0.057ms   0.057ms |   0.267ms    1.18us |     0.00e0      0
+  T1b: M4 Single-Enc+Barrier   |   0.058ms   0.058ms   0.058ms |   0.261ms    1.20us |     0.00e0      0
+  T2a: Static ICB (1 cmd)      |   0.065ms   0.065ms   0.065ms |   0.268ms    1.35us |     0.00e0      0
+  T2b: GPU-Driven Dyn ICB      |   0.074ms   0.074ms   0.078ms |   0.282ms    1.53us |     0.00e0      0
+  T3a: Persistent GridBar      |   0.093ms   0.094ms   0.094ms |   0.298ms    1.94us |     0.00e0      0
+  T3b: Persistent EventCnt     |   0.070ms   0.071ms   0.071ms |   0.276ms    1.47us |     0.00e0      0
+
+--- Workload: Pure Sync Floor (100 stages, 0 B) ---
+  Workload G_max: T3a=120, T3b=120 -> G=102
+  Tier                         |   GPU_p50   GPU_p90   GPU_p99 |  Wall_p50  us/stage |    MaxDiff TO/Err
+  ------------------------------------------------------------------------------------------------------
+  T0: M3 Multi-Encoder         |   0.122ms   0.122ms   0.123ms |   0.369ms    1.22us |     0.00e0      0
+  T1a: M3 Single-Enc+Barrier   |   0.117ms   0.122ms   0.122ms |   0.336ms    1.17us |     0.00e0      0
+  T1b: M4 Single-Enc+Barrier   |   0.122ms   0.123ms   0.123ms |   0.337ms    1.22us |     0.00e0      0
+  T2a: Static ICB (1 cmd)      |   0.137ms   0.139ms   0.139ms |   0.344ms    1.37us |     0.00e0      0
+  T2b: GPU-Driven Dyn ICB      |   0.149ms   0.149ms   0.150ms |   0.357ms    1.49us |     0.00e0      0
+  T3a: Persistent GridBar      |   0.183ms   0.184ms   0.186ms |   0.385ms    1.83us |     0.00e0      0
+  T3b: Persistent EventCnt     |   0.137ms   0.137ms   0.138ms |   0.341ms    1.37us |     0.00e0      0
+
+--- Workload: Tiny Op / Norm-Scale (48x 256x256) ---
+  Workload G_max: T3a=120, T3b=119 -> G=101
+  Tier                         |   GPU_p50   GPU_p90   GPU_p99 |  Wall_p50  us/stage |    MaxDiff TO/Err
+  ------------------------------------------------------------------------------------------------------
+  T0: M3 Multi-Encoder         |   0.097ms   0.098ms   0.098ms |   0.322ms    2.02us |     0.00e0      0
+  T1a: M3 Single-Enc+Barrier   |   0.097ms   0.097ms   0.098ms |   0.307ms    2.01us |     0.00e0      0
+  T1b: M4 Single-Enc+Barrier   |   0.097ms   0.097ms   0.098ms |   0.306ms    2.01us |     0.00e0      0
+  T2a: Static ICB (1 cmd)      |   0.114ms   0.115ms   0.115ms |   0.324ms    2.38us |     0.00e0      0
+  T2b: GPU-Driven Dyn ICB      |   0.125ms   0.127ms   0.127ms |   0.333ms    2.60us |     0.00e0      0
+  T3a: Persistent GridBar      |   0.218ms   0.276ms   0.324ms |   0.426ms    4.54us |     0.00e0      0
+  T3b: Persistent EventCnt     |   0.410ms   0.494ms   0.548ms |   0.622ms    8.54us |     0.00e0      0
+
+--- Workload: Small Proj (48x 1024x1024 = 4MB/stg) ---
+  Workload G_max: T3a=60, T3b=60 -> G=51
+  Tier                         |   GPU_p50   GPU_p90   GPU_p99 |  Wall_p50  us/stage |    MaxDiff TO/Err
+  ------------------------------------------------------------------------------------------------------
+  T0: M3 Multi-Encoder         |   2.509ms   2.614ms   2.716ms |   2.799ms   52.27us |     0.00e0      0
+  T1a: M3 Single-Enc+Barrier   |   2.366ms   2.397ms   2.414ms |   2.649ms   49.29us |     0.00e0      0
+  T1b: M4 Single-Enc+Barrier   |   2.488ms   2.532ms   2.545ms |   2.788ms   51.84us |     0.00e0      0
+  T2a: Static ICB (1 cmd)      |   2.523ms   2.588ms   2.668ms |   2.802ms   52.55us |     0.00e0      0
+  T2b: GPU-Driven Dyn ICB      |   2.528ms   2.584ms   2.601ms |   2.811ms   52.66us |     0.00e0      0
+  T3a: Persistent GridBar      |   2.847ms   3.070ms   3.087ms |   3.146ms   59.30us |     0.00e0      0
+  T3b: Persistent EventCnt     |   2.959ms   3.128ms   3.304ms |   3.294ms   61.64us |     0.00e0      0
+
+--- Workload: LLM Layer (48x 2048x2048 = 16MB/stg) ---
+  Workload G_max: T3a=60, T3b=60 -> G=51
+  Tier                         |   GPU_p50   GPU_p90   GPU_p99 |  Wall_p50  us/stage |    MaxDiff TO/Err
+  ------------------------------------------------------------------------------------------------------
+  T0: M3 Multi-Encoder         |   8.658ms   8.762ms  10.227ms |   8.963ms  180.38us |     0.00e0      0
+  T1a: M3 Single-Enc+Barrier   |   9.373ms   9.821ms  10.885ms |   9.674ms  195.27us |     0.00e0      0
+  T1b: M4 Single-Enc+Barrier   |   9.052ms   9.246ms   9.505ms |   9.410ms  188.59us |     0.00e0      0
+  T2a: Static ICB (1 cmd)      |  10.860ms  16.187ms  23.021ms |  11.354ms  226.25us |     0.00e0      0
+  T2b: GPU-Driven Dyn ICB      |  18.875ms  25.913ms  27.465ms |  19.601ms  393.23us |     0.00e0      0
+  T3a: Persistent GridBar      |  19.239ms  27.473ms  42.098ms |  19.955ms  400.82us |     0.00e0      0
+  T3b: Persistent EventCnt     |  18.943ms  24.882ms  27.848ms |  19.550ms  394.65us |     0.00e0      0
+
+--- Workload: Deep Looped (144x 512x512 = 1MB/stg) ---
+  Workload G_max: T3a=60, T3b=60 -> G=51
+  Tier                         |   GPU_p50   GPU_p90   GPU_p99 |  Wall_p50  us/stage |    MaxDiff TO/Err
+  ------------------------------------------------------------------------------------------------------
+  T0: M3 Multi-Encoder         |   1.464ms   1.468ms   1.471ms |   1.781ms   10.17us |     0.00e0      0
+  T1a: M3 Single-Enc+Barrier   |   1.471ms   1.476ms   1.495ms |   1.740ms   10.21us |     0.00e0      0
+  T1b: M4 Single-Enc+Barrier   |   1.488ms   1.495ms   1.499ms |   1.748ms   10.34us |     0.00e0      0
+  T2a: Static ICB (1 cmd)      |   1.558ms   1.579ms   1.603ms |   1.823ms   10.82us |     0.00e0      0
+  T2b: GPU-Driven Dyn ICB      |   1.598ms   1.605ms   1.621ms |   1.847ms   11.10us |     0.00e0      0
+  T3a: Persistent GridBar      |   2.306ms   2.417ms   2.613ms |   2.567ms   16.01us |     0.00e0      0
+  T3b: Persistent EventCnt     |   2.295ms   2.392ms   2.481ms |   2.555ms   15.94us |     0.00e0      0
+
+=== PROBE C: APPLE SILICON SLC LOOP-RESIDENCY BANDWIDTH (48 loops, TG=256, PSO G_max=83) ===
+(both passes of a size run at G = 0.85 x the G_max certified for that size)
+   Size_MB    G |   Multi_ms  Multi_GB/s |    Pers_ms   Pers_GB/s |   Speedup
+  -----------------------------------------------------------------------------
+       1MB   68 |    0.142ms     355.2GB/s |    0.095ms     531.4GB/s |     1.50x
+       4MB   59 |    2.624ms      76.7GB/s |    2.287ms      88.0GB/s |     1.15x
+       8MB   59 |    3.878ms     103.8GB/s |    3.920ms     102.7GB/s |     0.99x
+      16MB   59 |    8.427ms      95.6GB/s |    8.415ms      95.7GB/s |     1.00x
+      24MB   59 |   12.938ms      93.4GB/s |   12.960ms      93.2GB/s |     1.00x
+      28MB   59 |   14.278ms      98.7GB/s |   14.258ms      98.8GB/s |     1.00x
+      36MB   59 |   19.015ms      95.3GB/s |   18.753ms      96.6GB/s |     1.01x
+      44MB   59 |   23.333ms      94.9GB/s |   23.400ms      94.6GB/s |     1.00x
+      48MB   59 |   25.589ms      94.4GB/s |   25.901ms      93.3GB/s |     0.99x
+      64MB   59 |   34.706ms      92.8GB/s |   34.814ms      92.5GB/s |     1.00x
+      96MB   59 |   56.289ms      85.8GB/s |   59.011ms      81.9GB/s |     0.95x
+     128MB   59 |   16.951ms      95.0GB/s |   17.021ms      94.6GB/s |     1.00x
+     256MB   59 |   34.252ms      94.0GB/s |   34.340ms      93.8GB/s |     1.00x
+
+=== PROBE D: 120 Hz CONCURRENT GPU COMPOSITOR CONTENTION (workload G_max=60) ===
+(48-stage persistent megakernel, 1024x1024 GEMV, 50 trials with 120Hz 16MB compositor queue)
+  Occupancy          G |   GPU_p50   GPU_p90   GPU_p99 |   Timeouts
+  ------------------------------------------------------------------
+  1.00 * G_max      60 |   2.351ms 226.741ms 259.269ms |     6/50
+  0.95 * G_max      57 |   2.410ms 231.637ms 260.085ms |     7/50
+  0.90 * G_max      54 |   2.474ms  83.706ms 240.101ms |     5/50
+  0.75 * G_max      45 |   2.358ms   2.494ms   2.759ms |     0/50
+  0.50 * G_max      30 |   2.252ms   2.614ms   2.675ms |     0/50
+  GPU-ICB 0.75x     45 |   2.418ms   2.757ms   2.791ms |     0/50 (Tier 2b GPU-ICB)
+  (Background compositor completed 63 16MB frames during stress test)
+
