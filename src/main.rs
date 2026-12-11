@@ -289,15 +289,15 @@ fn main() {
             }
         }
 
+        let g_coh = safe_g_for_256.min(64).max(16);
         println!("\n=== PROBE A2: CROSS-THREADGROUP DEVICE MEMORY COHERENCE ABLATION ===");
-        println!("(128B L1-prewarmed neighbor ping-pong across G=38 TGs x 64 barriers, 20 trials)");
+        println!("(128B L1-prewarmed neighbor ping-pong across G={} TGs x 64 barriers, 20 trials)", g_coh);
         let coh_cases = [
             ("plain device, NO device fence",         2u32),
             ("plain device, WITH seq_cst dev fence",  3u32),
             ("coherent(device), NO device fence",     4u32),
             ("coherent(device), WITH seq_cst fence",  5u32),
         ];
-        let g_coh = safe_g_for_256.min(64).max(16);
         for (name, kind) in coh_cases {
             let mut total_errs = 0u64;
             let mut total_to = 0u64;
