@@ -143,6 +143,88 @@ fn certify_stage_pso_gmax(ctx: *mut MetalCtx, tier: u32, tg: u32) -> u32 {
     best
 }
 
+/// Largest G in 1..=`max_g` at which `persistent(G)` finishes without a timeout and takes at
+/// most 3x (+0.25 ms) the time of `reference(G)`, the same work run as separate dispatches.
+/// `max_g` is the timeout-only G_max of the pipeline (`certify_*_pso_gmax`): a grid that
+/// times out with almost no work does not fit with real work either.
+///
+/// A timeout check alone is not enough. On an Apple M3 (10-core GPU), once a persistent grid
+/// is larger than what fits on the GPU at once, the global barriers still complete, but tens
+/// of times slower (48x 1024x1024 stages: under 5 ms up to G=60, 105 ms at G=61), so a search that
+/// only looks for timeouts certifies a G well past that point.
+fn certify_gmax(max_g: u32, persistent: impl Fn(u32) -> BenchResult, reference: impl Fn(u32) -> BenchResult) -> u32 {
+    let mut lo = 1u32;
+    let mut hi = max_g;
+    let mut best = 1u32;
+    while lo <= hi {
+        let mid = (lo + hi) / 2;
+        if persistent_fits(mid, &persistent, &reference) {
+            best = mid;
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    best
+}
+
+/// Whether the median of three persistent runs at `g` is within the bound set by the median of
+/// three reference runs. Stops once two persistent runs agree; any timeout fails.
+fn persistent_fits(g: u32, persistent: &impl Fn(u32) -> BenchResult, reference: &impl Fn(u32) -> BenchResult) -> bool {
+    let mut ref_ms = [0.0f64; 3];
+    for m in ref_ms.iter_mut() {
+        let r = reference(g);
+        if r.timed_out != 0 || r.cmd_status != 4 {
+            return false;
+        }
+        *m = r.gpu_ms;
+    }
+    ref_ms.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let bound = 3.0 * ref_ms[1] + 0.25;
+    let (mut within, mut over) = (0, 0);
+    while within < 2 && over < 2 {
+        let r = persistent(g);
+        if r.timed_out != 0 || r.cmd_status != 4 {
+            return false;
+        }
+        if r.gpu_ms <= bound {
+            within += 1;
+        } else {
+            over += 1;
+        }
+    }
+    within == 2
+}
+
+/// Certified G for persistent tier `tier` on the stage workload already prepared with
+/// `metal_prepare_stage_buffers`, run with the same number of stages as the measurement. The
+/// 8x 64x64 workload of `certify_stage_pso_gmax` gives rows to only 8 threadgroups, so on an
+/// M3 it passes at G=120 while workloads where every threadgroup works slow down past G=60.
+/// Short runs are not enough either: on the M3, 8 stages of 1024x1024 passed at G=61, where
+/// 48 stages take 105 ms.
+fn certify_stage_gmax_for_workload(
+    ctx: *mut MetalCtx,
+    tier: u32,
+    tg: u32,
+    max_g: u32,
+    num_stages: u32,
+    rows: u32,
+    cols: u32,
+    weight_stages: u32,
+) -> u32 {
+    let run = |t: u32, g: u32| unsafe {
+        metal_run_stage_tier(ctx, t, num_stages, rows, cols, weight_stages, g, tg, 2_000_000, std::ptr::null_mut(), 0)
+    };
+    certify_gmax(max_g, |g| run(tier, g), |g| run(1, g))
+}
+
+/// Certified G for the persistent SLC pass over `bytes` with `loops` loops, against the
+/// multi-dispatch pass.
+fn certify_slc_gmax_for_size(ctx: *mut MetalCtx, tg: u32, max_g: u32, bytes: u64, loops: u32) -> u32 {
+    let run = |mode: u32, g: u32| unsafe { metal_run_slc_probe(ctx, mode, bytes, loops, g, tg, 2_000_000) };
+    certify_gmax(max_g, |g| run(1, g), |g| run(0, g))
+}
+
 fn certify_slc_pso_gmax(ctx: *mut MetalCtx, tg: u32) -> u32 {
     let mut lo = 1u32;
     let mut hi = 360u32;
@@ -289,15 +371,15 @@ fn main() {
             }
         }
 
+        let g_coh = safe_g_for_256.min(64).max(16);
         println!("\n=== PROBE A2: CROSS-THREADGROUP DEVICE MEMORY COHERENCE ABLATION ===");
-        println!("(128B L1-prewarmed neighbor ping-pong across G=38 TGs x 64 barriers, 20 trials)");
+        println!("(128B L1-prewarmed neighbor ping-pong across G={} TGs x 64 barriers, 20 trials)", g_coh);
         let coh_cases = [
             ("plain device, NO device fence",         2u32),
             ("plain device, WITH seq_cst dev fence",  3u32),
             ("coherent(device), NO device fence",     4u32),
             ("coherent(device), WITH seq_cst fence",  5u32),
         ];
-        let g_coh = safe_g_for_256.min(64).max(16);
         for (name, kind) in coh_cases {
             let mut total_errs = 0u64;
             let mut total_to = 0u64;
@@ -351,10 +433,12 @@ fn main() {
         }
 
         println!("\n=== PROBE E2: HOSTILE 100%-SATURATED RIVAL QUEUE vs ~12ms PERSISTENT MEGAKERNEL ===");
-        let gmax_stage = certify_stage_pso_gmax(ctx, 5, 256);
+        // Before preparing: the PSO certification prepares its own 64x64 stage buffers.
+        let gmax_pso = certify_stage_pso_gmax(ctx, 5, 256);
         // 192 stages x 2048x2048 (~10-12ms, realistic full 26B LLM decode step!)
         let prep = unsafe { metal_prepare_stage_buffers(ctx, 192, 2048, 2048, 4) };
         assert_eq!(prep, 0);
+        let gmax_stage = certify_stage_gmax_for_workload(ctx, 5, 256, gmax_pso, 192, 2048, 2048, 4);
         // First measure baseline quiet (no rival queue)
         let mut quiet = Vec::new();
         for _ in 0..10 {
@@ -421,13 +505,11 @@ fn main() {
     if mode == "all" || mode == "probe_b" {
         let gmax_t3a = certify_stage_pso_gmax(ctx, 5, 256);
         let gmax_t3b = certify_stage_pso_gmax(ctx, 6, 256);
-        let gmax_stage = gmax_t3a.min(gmax_t3b);
-        // Use 85% of per-PSO certified G_max so every tier runs identically with 0 timeouts!
-        let g_pers = ((gmax_stage as f64 * 0.85).floor() as u32).max(16);
         println!(
-            "=== PROBE B: 5-TIER METAL DISPATCH & SYNC SPECTRUM (G={}, TG=256, PSO G_max: T3a={}, T3b={}) ===",
-            g_pers, gmax_t3a, gmax_t3b
+            "=== PROBE B: 5-TIER METAL DISPATCH & SYNC SPECTRUM (TG=256, PSO G_max: T3a={}, T3b={}) ===",
+            gmax_t3a, gmax_t3b
         );
+        println!("(every tier of a workload runs at G = 0.85 x the G_max certified for that workload)");
 
         let workloads: &[(&str, u32, u32, u32, u32)] = &[
             // (name, num_stages, rows, cols, weight_stages)
@@ -453,6 +535,11 @@ fn main() {
             println!("\n--- Workload: {} ---", wname);
             let prep = unsafe { metal_prepare_stage_buffers(ctx, nstages, rows, cols, wstages) };
             assert_eq!(prep, 0, "prepare_stage_buffers failed");
+            let w_t3a = certify_stage_gmax_for_workload(ctx, 5, 256, gmax_t3a, nstages, rows, cols, wstages);
+            let w_t3b = certify_stage_gmax_for_workload(ctx, 6, 256, gmax_t3b, nstages, rows, cols, wstages);
+            // Use 85% of the certified G_max so every tier runs identically with 0 timeouts!
+            let g_pers = ((w_t3a.min(w_t3b) as f64 * 0.85).floor() as u32).max(16);
+            println!("  Workload G_max: T3a={}, T3b={} -> G={}", w_t3a, w_t3b, g_pers);
 
             let mut ref_sample = vec![0.0f32; 64];
             let mut have_ref = false;
@@ -489,7 +576,7 @@ fn main() {
                     continue;
                 }
                 if warmup_to {
-                    println!("  {:<28} | TIMED_OUT_AT_WARMUP (G={} exceeds PSO G_max!)", tname, g_pers);
+                    println!("  {:<28} | TIMED_OUT_AT_WARMUP (G={})", tname, g_pers);
                     continue;
                 }
 
@@ -542,18 +629,19 @@ fn main() {
     // =========================================================================
     if mode == "all" || mode == "probe_c" {
         let gmax_slc = certify_slc_pso_gmax(ctx, 256);
-        let g_slc = ((gmax_slc as f64 * 0.85).floor() as u32).max(16);
-        println!("=== PROBE C: APPLE SILICON SLC LOOP-RESIDENCY BANDWIDTH (48 loops, G={}, TG=256, PSO G_max={}) ===", g_slc, gmax_slc);
+        println!("=== PROBE C: APPLE SILICON SLC LOOP-RESIDENCY BANDWIDTH (48 loops, TG=256, PSO G_max={}) ===", gmax_slc);
+        println!("(both passes of a size run at G = 0.85 x the G_max certified for that size)");
         println!(
-            "  {:>8} | {:>10} {:>11} | {:>10} {:>11} | {:>9}",
-            "Size_MB", "Multi_ms", "Multi_GB/s", "Pers_ms", "Pers_GB/s", "Speedup"
+            "  {:>8} {:>4} | {:>10} {:>11} | {:>10} {:>11} | {:>9}",
+            "Size_MB", "G", "Multi_ms", "Multi_GB/s", "Pers_ms", "Pers_GB/s", "Speedup"
         );
-        println!("  {}", "-".repeat(72));
+        println!("  {}", "-".repeat(77));
 
         let sizes_mb: &[u64] = &[1, 4, 8, 16, 24, 28, 36, 44, 48, 64, 96, 128, 256];
         for &mb in sizes_mb {
             let bytes = mb * 1024 * 1024;
             let loops = if mb >= 128 { 12u32 } else { 48u32 };
+            let g_slc = ((certify_slc_gmax_for_size(ctx, 256, gmax_slc, bytes, loops) as f64 * 0.85).floor() as u32).max(16);
             // Warmup
             for _ in 0..3 {
                 unsafe { metal_run_slc_probe(ctx, 0, bytes, loops, g_slc, 256, 2_000_000); }
@@ -573,8 +661,8 @@ fn main() {
             let m_bw = total_gb / (mp50 * 1e-3);
             let p_bw = total_gb / (pp50 * 1e-3);
             println!(
-                "  {:>6}MB | {:>8.3}ms {:>9.1}GB/s | {:>8.3}ms {:>9.1}GB/s | {:>8.2}x",
-                mb, mp50, m_bw, pp50, p_bw, mp50 / pp50
+                "  {:>6}MB {:>4} | {:>8.3}ms {:>9.1}GB/s | {:>8.3}ms {:>9.1}GB/s | {:>8.2}x",
+                mb, g_slc, mp50, m_bw, pp50, p_bw, mp50 / pp50
             );
         }
         println!();
@@ -584,11 +672,13 @@ fn main() {
     // PROBE D: 120 Hz CONCURRENT COMPOSITOR CONTENTION STRESS TEST
     // =========================================================================
     if mode == "all" || mode == "probe_d" {
-        let gmax_stage = certify_stage_pso_gmax(ctx, 5, 256);
-        println!("=== PROBE D: 120 Hz CONCURRENT GPU COMPOSITOR CONTENTION (PSO G_max={}) ===", gmax_stage);
-        println!("(48-stage persistent megakernel, 1024x1024 GEMV, 50 trials with 120Hz 16MB compositor queue)");
+        // Before preparing: the PSO certification prepares its own 64x64 stage buffers.
+        let gmax_pso = certify_stage_pso_gmax(ctx, 5, 256);
         let prep = unsafe { metal_prepare_stage_buffers(ctx, 48, 1024, 1024, 4) };
         assert_eq!(prep, 0);
+        let gmax_stage = certify_stage_gmax_for_workload(ctx, 5, 256, gmax_pso, 48, 1024, 1024, 4);
+        println!("=== PROBE D: 120 Hz CONCURRENT GPU COMPOSITOR CONTENTION (workload G_max={}) ===", gmax_stage);
+        println!("(48-stage persistent megakernel, 1024x1024 GEMV, 50 trials with 120Hz 16MB compositor queue)");
 
         unsafe { metal_compositor_start(ctx, 16, 120); }
         let fractions: &[(&str, f64)] = &[
