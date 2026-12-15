@@ -89,5 +89,21 @@ cargo build --release
 | **`inkling-mk` `T1b M4` No-Spec (`T=1`)** | `44.35` | `45.59` | **`44.39`** | `44.99` | **`44.83 tok/s`** | **`1.67×`** |
 | **`inkling-mk` Hybrid `Spec Dyn` (`M4 + T3 SLC`)** | **`45.74`** | **`48.27`** | `41.89` | **`54.11`** | **`47.36 tok/s`** | **`1.76×` (`2.02×` `think`; `3.30–4.19×` vs MLX+DSpark)** |
 
+## Cross-Chip Hardware Matrix (Phase 0 Probes)
+
+Community and local Phase 0 runs under [`results/community/`](results/community/) comparing Apple Silicon GPU generations (`macOS 27.2.1`, Metal 4):
+
+| Metric (Phase 0 `metal-progress-probe`) | Apple M2 Max (`G14`, 30-core binned, 32 GB) | Apple M3 (`G15`, 10-core unbinned, 8 GB) ([`#6`](https://github.com/saurabhghatnekar/metal-megakernel/pull/6), `@r0c0y`) |
+|---|---:|---:|
+| **Probe A1 `G_max` (`TG=256`, `0K / 16K / 32K`)** | `338 / 85 / 23` *(binned-die dead-zone vs. `360 / 90 / 30`)* | **`120 / 40 / 20`** *(exact `120 / 40 / 20`, 0 dead-zone on unbinned die)* |
+| **Probe A2 Coherence (`plain`, NO fence -> WITH `seq_cst`)** | `2,621,440 -> 0` errs | `0 -> 0` errs *(after double-buffer WAR fix)* |
+| **Probe B `PSO G_max` -> Workload `G_max` (`48x 1024^2`)** | `147 -> 147` (`G=124`, `T3b` wins `0.392 ms`) | `120 -> 60` (`G=51`; Dynamic Caching cliff `G=60 -> 61`: `<5 ms` to `105 ms`) |
+| **Probe C SLC Peak & DRAM Floor (`48` loops)** | `1,424.5 GB/s` (`8 MB`), `365.6 GB/s` (`256 MB`) | `531.4 GB/s` (`1 MB`, `1.50x`), `93.8 GB/s` (`256 MB`) |
+| **Probe D 120 Hz Compositor (`0/50` timeouts threshold)** | `1.00x` (`G=147`, `0/50` TO, `0.353 ms p50`) | `0.75x` (`G=45`, `0/50` TO, `2.358 ms p50`; `5-7/50` TO at `0.90-1.00x`) |
+
+Key cross-chip findings from the first M3 (`G15`) submission:
+- **Unbinned die confirms the Binned-Die Phantom Occupancy Dead-Zone hypothesis:** On the unbinned 10-core M3, `G_max` equals `overshoot_max_concurrent` to the exact integer across 15/16 Probe A1 configs (`20, 30, 40, 60, 90, 120, 240, 480`, all exact multiples of 10 cores), whereas the binned 30-core M2 Max loses 5 to 7 slots per core-group (`23` vs `30`, `54` vs `60`, `85` vs `90`).
+- **M3 Dynamic Caching non-timeout occupancy cliff:** Trivial PSO certification (`8x 64x64`) passes at `G=120` on M3, but real full-grid GEMV workloads hit a 20x+ latency cliff at `G=61` without timing out; workload-certified `G_max` (`certify_gmax`) automatically caps M3 at `G=60` (`G=51` at `0.85x`) while keeping M2 Max unchanged (`G=147`).
+
 ## Contributing
 Have an **M1 / M2 Ultra / M3 / M4 / M5** Mac, or want to hack on Metal 4 kernels, lossless W12 for `OLMoE`, or new MoE backends? See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the open [Issues](https://github.com/saurabhghatnekar/metal-megakernel/issues)!

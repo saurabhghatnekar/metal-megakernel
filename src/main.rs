@@ -537,8 +537,9 @@ fn main() {
             assert_eq!(prep, 0, "prepare_stage_buffers failed");
             let w_t3a = certify_stage_gmax_for_workload(ctx, 5, 256, gmax_t3a, nstages, rows, cols, wstages);
             let w_t3b = certify_stage_gmax_for_workload(ctx, 6, 256, gmax_t3b, nstages, rows, cols, wstages);
-            // Use 85% of the certified G_max so every tier runs identically with 0 timeouts!
-            let g_pers = ((w_t3a.min(w_t3b) as f64 * 0.85).floor() as u32).max(16);
+            // Use 85% of the certified G_max (never exceeding w_min on small GPUs) so every tier runs with 0 timeouts!
+            let w_min = w_t3a.min(w_t3b).max(1);
+            let g_pers = ((w_min as f64 * 0.85).floor() as u32).max(16).min(w_min);
             println!("  Workload G_max: T3a={}, T3b={} -> G={}", w_t3a, w_t3b, g_pers);
 
             let mut ref_sample = vec![0.0f32; 64];
@@ -641,7 +642,8 @@ fn main() {
         for &mb in sizes_mb {
             let bytes = mb * 1024 * 1024;
             let loops = if mb >= 128 { 12u32 } else { 48u32 };
-            let g_slc = ((certify_slc_gmax_for_size(ctx, 256, gmax_slc, bytes, loops) as f64 * 0.85).floor() as u32).max(16);
+            let s_gmax = certify_slc_gmax_for_size(ctx, 256, gmax_slc, bytes, loops).max(1);
+            let g_slc = ((s_gmax as f64 * 0.85).floor() as u32).max(16).min(s_gmax);
             // Warmup
             for _ in 0..3 {
                 unsafe { metal_run_slc_probe(ctx, 0, bytes, loops, g_slc, 256, 2_000_000); }
