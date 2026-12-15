@@ -1,0 +1,929 @@
+{
+  "hardware": {
+    "chip": "Apple M3",
+    "gpu_cores": "10",
+    "ram_gib": 8,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131"
+  },
+  "suites_run": {
+    "phase0": true,
+    "qwen3_06b": false,
+    "olmoe_1b7b": false,
+    "inkling_2_mini": false
+  },
+  "extracted": {},
+  "git_commit": "62ddd2b",
+  "log_file": "results/cross_chip_apple_m3_20261211_142251.log",
+  "phase0": {
+    "device": {
+      "name": "Apple M3",
+      "unified_memory": true,
+      "metal4": true,
+      "max_working_set_gib": 5.33,
+      "max_tg_mem_bytes": 32768,
+      "simd_width": 32
+    },
+    "probe_a1": [
+      {
+        "reg_profile": "low",
+        "tg_size": 32,
+        "tg_mem_kib": 0,
+        "g_max": 880,
+        "overshoot_max_concurrent": 950,
+        "max_concurrent_at_g_max": 880,
+        "max_concurrent_at_g_max_plus_1": 881,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 35.809
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 64,
+        "tg_mem_kib": 0,
+        "g_max": 480,
+        "overshoot_max_concurrent": 480,
+        "max_concurrent_at_g_max": 480,
+        "max_concurrent_at_g_max_plus_1": 480,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.993
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 128,
+        "tg_mem_kib": 0,
+        "g_max": 240,
+        "overshoot_max_concurrent": 240,
+        "max_concurrent_at_g_max": 240,
+        "max_concurrent_at_g_max_plus_1": 240,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.298
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 256,
+        "tg_mem_kib": 0,
+        "g_max": 120,
+        "overshoot_max_concurrent": 120,
+        "max_concurrent_at_g_max": 120,
+        "max_concurrent_at_g_max_plus_1": 120,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.185
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 256,
+        "tg_mem_kib": 8,
+        "g_max": 90,
+        "overshoot_max_concurrent": 90,
+        "max_concurrent_at_g_max": 90,
+        "max_concurrent_at_g_max_plus_1": 90,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.138
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 256,
+        "tg_mem_kib": 16,
+        "g_max": 40,
+        "overshoot_max_concurrent": 40,
+        "max_concurrent_at_g_max": 40,
+        "max_concurrent_at_g_max_plus_1": 40,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.09
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 256,
+        "tg_mem_kib": 32,
+        "g_max": 20,
+        "overshoot_max_concurrent": 20,
+        "max_concurrent_at_g_max": 20,
+        "max_concurrent_at_g_max_plus_1": 20,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.082
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 512,
+        "tg_mem_kib": 0,
+        "g_max": 60,
+        "overshoot_max_concurrent": 60,
+        "max_concurrent_at_g_max": 60,
+        "max_concurrent_at_g_max_plus_1": 60,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.144
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 512,
+        "tg_mem_kib": 16,
+        "g_max": 40,
+        "overshoot_max_concurrent": 40,
+        "max_concurrent_at_g_max": 40,
+        "max_concurrent_at_g_max_plus_1": 40,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.103
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 512,
+        "tg_mem_kib": 32,
+        "g_max": 20,
+        "overshoot_max_concurrent": 20,
+        "max_concurrent_at_g_max": 20,
+        "max_concurrent_at_g_max_plus_1": 20,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.083
+      },
+      {
+        "reg_profile": "low",
+        "tg_size": 1024,
+        "tg_mem_kib": 0,
+        "g_max": 30,
+        "overshoot_max_concurrent": 30,
+        "max_concurrent_at_g_max": 30,
+        "max_concurrent_at_g_max_plus_1": 30,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 0.131
+      },
+      {
+        "reg_profile": "high",
+        "tg_size": 64,
+        "tg_mem_kib": 0,
+        "g_max": 480,
+        "overshoot_max_concurrent": 480,
+        "max_concurrent_at_g_max": 480,
+        "max_concurrent_at_g_max_plus_1": 480,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 29.383
+      },
+      {
+        "reg_profile": "high",
+        "tg_size": 128,
+        "tg_mem_kib": 0,
+        "g_max": 240,
+        "overshoot_max_concurrent": 240,
+        "max_concurrent_at_g_max": 240,
+        "max_concurrent_at_g_max_plus_1": 240,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 25.82
+      },
+      {
+        "reg_profile": "high",
+        "tg_size": 256,
+        "tg_mem_kib": 0,
+        "g_max": 120,
+        "overshoot_max_concurrent": 120,
+        "max_concurrent_at_g_max": 120,
+        "max_concurrent_at_g_max_plus_1": 120,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 25.551
+      },
+      {
+        "reg_profile": "high",
+        "tg_size": 256,
+        "tg_mem_kib": 16,
+        "g_max": 40,
+        "overshoot_max_concurrent": 40,
+        "max_concurrent_at_g_max": 40,
+        "max_concurrent_at_g_max_plus_1": 40,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 2.185
+      },
+      {
+        "reg_profile": "high",
+        "tg_size": 512,
+        "tg_mem_kib": 0,
+        "g_max": 60,
+        "overshoot_max_concurrent": 60,
+        "max_concurrent_at_g_max": 60,
+        "max_concurrent_at_g_max_plus_1": 60,
+        "timed_out_at_g_max": 0,
+        "timed_out_at_g_max_plus_1": 1,
+        "coherence_errs": 0,
+        "gpu_ms_at_g_max": 25.442
+      }
+    ],
+    "probe_a2": [
+      {
+        "case": "plain device, NO device fence",
+        "coherence_errs": 0,
+        "timeouts": 0,
+        "avg_gpu_ms": 0.126
+      },
+      {
+        "case": "plain device, WITH seq_cst dev fence",
+        "coherence_errs": 0,
+        "timeouts": 0,
+        "avg_gpu_ms": 0.126
+      },
+      {
+        "case": "coherent(device), NO device fence",
+        "coherence_errs": 0,
+        "timeouts": 0,
+        "avg_gpu_ms": 0.126
+      },
+      {
+        "case": "coherent(device), WITH seq_cst fence",
+        "coherence_errs": 0,
+        "timeouts": 0,
+        "avg_gpu_ms": 0.126
+      }
+    ],
+    "probe_b": {
+      "tg_size": 256,
+      "pso_g_max_t3a": 120,
+      "pso_g_max_t3b": 120,
+      "workloads": [
+        {
+          "name": "Pure Sync Floor (48 stages, 0 B)",
+          "tiers": [
+            {
+              "tier": "T0: M3 Multi-Encoder",
+              "gpu_p50_ms": 0.057,
+              "gpu_p90_ms": 0.057,
+              "gpu_p99_ms": 0.057,
+              "wall_p50_ms": 0.278,
+              "us_per_stage": 1.18,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1a: M3 Single-Enc+Barrier",
+              "gpu_p50_ms": 0.057,
+              "gpu_p90_ms": 0.057,
+              "gpu_p99_ms": 0.057,
+              "wall_p50_ms": 0.267,
+              "us_per_stage": 1.18,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1b: M4 Single-Enc+Barrier",
+              "gpu_p50_ms": 0.058,
+              "gpu_p90_ms": 0.058,
+              "gpu_p99_ms": 0.058,
+              "wall_p50_ms": 0.261,
+              "us_per_stage": 1.2,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2a: Static ICB (1 cmd)",
+              "gpu_p50_ms": 0.065,
+              "gpu_p90_ms": 0.065,
+              "gpu_p99_ms": 0.065,
+              "wall_p50_ms": 0.268,
+              "us_per_stage": 1.35,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2b: GPU-Driven Dyn ICB",
+              "gpu_p50_ms": 0.074,
+              "gpu_p90_ms": 0.074,
+              "gpu_p99_ms": 0.078,
+              "wall_p50_ms": 0.282,
+              "us_per_stage": 1.53,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3a: Persistent GridBar",
+              "gpu_p50_ms": 0.093,
+              "gpu_p90_ms": 0.094,
+              "gpu_p99_ms": 0.094,
+              "wall_p50_ms": 0.298,
+              "us_per_stage": 1.94,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3b: Persistent EventCnt",
+              "gpu_p50_ms": 0.07,
+              "gpu_p90_ms": 0.071,
+              "gpu_p99_ms": 0.071,
+              "wall_p50_ms": 0.276,
+              "us_per_stage": 1.47,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            }
+          ],
+          "g_max_t3a": 120,
+          "g_max_t3b": 120,
+          "g": 102
+        },
+        {
+          "name": "Pure Sync Floor (100 stages, 0 B)",
+          "tiers": [
+            {
+              "tier": "T0: M3 Multi-Encoder",
+              "gpu_p50_ms": 0.122,
+              "gpu_p90_ms": 0.122,
+              "gpu_p99_ms": 0.123,
+              "wall_p50_ms": 0.369,
+              "us_per_stage": 1.22,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1a: M3 Single-Enc+Barrier",
+              "gpu_p50_ms": 0.117,
+              "gpu_p90_ms": 0.122,
+              "gpu_p99_ms": 0.122,
+              "wall_p50_ms": 0.336,
+              "us_per_stage": 1.17,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1b: M4 Single-Enc+Barrier",
+              "gpu_p50_ms": 0.122,
+              "gpu_p90_ms": 0.123,
+              "gpu_p99_ms": 0.123,
+              "wall_p50_ms": 0.337,
+              "us_per_stage": 1.22,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2a: Static ICB (1 cmd)",
+              "gpu_p50_ms": 0.137,
+              "gpu_p90_ms": 0.139,
+              "gpu_p99_ms": 0.139,
+              "wall_p50_ms": 0.344,
+              "us_per_stage": 1.37,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2b: GPU-Driven Dyn ICB",
+              "gpu_p50_ms": 0.149,
+              "gpu_p90_ms": 0.149,
+              "gpu_p99_ms": 0.15,
+              "wall_p50_ms": 0.357,
+              "us_per_stage": 1.49,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3a: Persistent GridBar",
+              "gpu_p50_ms": 0.183,
+              "gpu_p90_ms": 0.184,
+              "gpu_p99_ms": 0.186,
+              "wall_p50_ms": 0.385,
+              "us_per_stage": 1.83,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3b: Persistent EventCnt",
+              "gpu_p50_ms": 0.137,
+              "gpu_p90_ms": 0.137,
+              "gpu_p99_ms": 0.138,
+              "wall_p50_ms": 0.341,
+              "us_per_stage": 1.37,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            }
+          ],
+          "g_max_t3a": 120,
+          "g_max_t3b": 120,
+          "g": 102
+        },
+        {
+          "name": "Tiny Op / Norm-Scale (48x 256x256)",
+          "tiers": [
+            {
+              "tier": "T0: M3 Multi-Encoder",
+              "gpu_p50_ms": 0.097,
+              "gpu_p90_ms": 0.098,
+              "gpu_p99_ms": 0.098,
+              "wall_p50_ms": 0.322,
+              "us_per_stage": 2.02,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1a: M3 Single-Enc+Barrier",
+              "gpu_p50_ms": 0.097,
+              "gpu_p90_ms": 0.097,
+              "gpu_p99_ms": 0.098,
+              "wall_p50_ms": 0.307,
+              "us_per_stage": 2.01,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1b: M4 Single-Enc+Barrier",
+              "gpu_p50_ms": 0.097,
+              "gpu_p90_ms": 0.097,
+              "gpu_p99_ms": 0.098,
+              "wall_p50_ms": 0.306,
+              "us_per_stage": 2.01,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2a: Static ICB (1 cmd)",
+              "gpu_p50_ms": 0.114,
+              "gpu_p90_ms": 0.115,
+              "gpu_p99_ms": 0.115,
+              "wall_p50_ms": 0.324,
+              "us_per_stage": 2.38,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2b: GPU-Driven Dyn ICB",
+              "gpu_p50_ms": 0.125,
+              "gpu_p90_ms": 0.127,
+              "gpu_p99_ms": 0.127,
+              "wall_p50_ms": 0.333,
+              "us_per_stage": 2.6,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3a: Persistent GridBar",
+              "gpu_p50_ms": 0.218,
+              "gpu_p90_ms": 0.276,
+              "gpu_p99_ms": 0.324,
+              "wall_p50_ms": 0.426,
+              "us_per_stage": 4.54,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3b: Persistent EventCnt",
+              "gpu_p50_ms": 0.41,
+              "gpu_p90_ms": 0.494,
+              "gpu_p99_ms": 0.548,
+              "wall_p50_ms": 0.622,
+              "us_per_stage": 8.54,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            }
+          ],
+          "g_max_t3a": 120,
+          "g_max_t3b": 119,
+          "g": 101
+        },
+        {
+          "name": "Small Proj (48x 1024x1024 = 4MB/stg)",
+          "tiers": [
+            {
+              "tier": "T0: M3 Multi-Encoder",
+              "gpu_p50_ms": 2.509,
+              "gpu_p90_ms": 2.614,
+              "gpu_p99_ms": 2.716,
+              "wall_p50_ms": 2.799,
+              "us_per_stage": 52.27,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1a: M3 Single-Enc+Barrier",
+              "gpu_p50_ms": 2.366,
+              "gpu_p90_ms": 2.397,
+              "gpu_p99_ms": 2.414,
+              "wall_p50_ms": 2.649,
+              "us_per_stage": 49.29,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1b: M4 Single-Enc+Barrier",
+              "gpu_p50_ms": 2.488,
+              "gpu_p90_ms": 2.532,
+              "gpu_p99_ms": 2.545,
+              "wall_p50_ms": 2.788,
+              "us_per_stage": 51.84,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2a: Static ICB (1 cmd)",
+              "gpu_p50_ms": 2.523,
+              "gpu_p90_ms": 2.588,
+              "gpu_p99_ms": 2.668,
+              "wall_p50_ms": 2.802,
+              "us_per_stage": 52.55,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2b: GPU-Driven Dyn ICB",
+              "gpu_p50_ms": 2.528,
+              "gpu_p90_ms": 2.584,
+              "gpu_p99_ms": 2.601,
+              "wall_p50_ms": 2.811,
+              "us_per_stage": 52.66,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3a: Persistent GridBar",
+              "gpu_p50_ms": 2.847,
+              "gpu_p90_ms": 3.07,
+              "gpu_p99_ms": 3.087,
+              "wall_p50_ms": 3.146,
+              "us_per_stage": 59.3,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3b: Persistent EventCnt",
+              "gpu_p50_ms": 2.959,
+              "gpu_p90_ms": 3.128,
+              "gpu_p99_ms": 3.304,
+              "wall_p50_ms": 3.294,
+              "us_per_stage": 61.64,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            }
+          ],
+          "g_max_t3a": 60,
+          "g_max_t3b": 60,
+          "g": 51
+        },
+        {
+          "name": "LLM Layer (48x 2048x2048 = 16MB/stg)",
+          "tiers": [
+            {
+              "tier": "T0: M3 Multi-Encoder",
+              "gpu_p50_ms": 8.658,
+              "gpu_p90_ms": 8.762,
+              "gpu_p99_ms": 10.227,
+              "wall_p50_ms": 8.963,
+              "us_per_stage": 180.38,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1a: M3 Single-Enc+Barrier",
+              "gpu_p50_ms": 9.373,
+              "gpu_p90_ms": 9.821,
+              "gpu_p99_ms": 10.885,
+              "wall_p50_ms": 9.674,
+              "us_per_stage": 195.27,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1b: M4 Single-Enc+Barrier",
+              "gpu_p50_ms": 9.052,
+              "gpu_p90_ms": 9.246,
+              "gpu_p99_ms": 9.505,
+              "wall_p50_ms": 9.41,
+              "us_per_stage": 188.59,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2a: Static ICB (1 cmd)",
+              "gpu_p50_ms": 10.86,
+              "gpu_p90_ms": 16.187,
+              "gpu_p99_ms": 23.021,
+              "wall_p50_ms": 11.354,
+              "us_per_stage": 226.25,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2b: GPU-Driven Dyn ICB",
+              "gpu_p50_ms": 18.875,
+              "gpu_p90_ms": 25.913,
+              "gpu_p99_ms": 27.465,
+              "wall_p50_ms": 19.601,
+              "us_per_stage": 393.23,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3a: Persistent GridBar",
+              "gpu_p50_ms": 19.239,
+              "gpu_p90_ms": 27.473,
+              "gpu_p99_ms": 42.098,
+              "wall_p50_ms": 19.955,
+              "us_per_stage": 400.82,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3b: Persistent EventCnt",
+              "gpu_p50_ms": 18.943,
+              "gpu_p90_ms": 24.882,
+              "gpu_p99_ms": 27.848,
+              "wall_p50_ms": 19.55,
+              "us_per_stage": 394.65,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            }
+          ],
+          "g_max_t3a": 60,
+          "g_max_t3b": 60,
+          "g": 51
+        },
+        {
+          "name": "Deep Looped (144x 512x512 = 1MB/stg)",
+          "tiers": [
+            {
+              "tier": "T0: M3 Multi-Encoder",
+              "gpu_p50_ms": 1.464,
+              "gpu_p90_ms": 1.468,
+              "gpu_p99_ms": 1.471,
+              "wall_p50_ms": 1.781,
+              "us_per_stage": 10.17,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1a: M3 Single-Enc+Barrier",
+              "gpu_p50_ms": 1.471,
+              "gpu_p90_ms": 1.476,
+              "gpu_p99_ms": 1.495,
+              "wall_p50_ms": 1.74,
+              "us_per_stage": 10.21,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T1b: M4 Single-Enc+Barrier",
+              "gpu_p50_ms": 1.488,
+              "gpu_p90_ms": 1.495,
+              "gpu_p99_ms": 1.499,
+              "wall_p50_ms": 1.748,
+              "us_per_stage": 10.34,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2a: Static ICB (1 cmd)",
+              "gpu_p50_ms": 1.558,
+              "gpu_p90_ms": 1.579,
+              "gpu_p99_ms": 1.603,
+              "wall_p50_ms": 1.823,
+              "us_per_stage": 10.82,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T2b: GPU-Driven Dyn ICB",
+              "gpu_p50_ms": 1.598,
+              "gpu_p90_ms": 1.605,
+              "gpu_p99_ms": 1.621,
+              "wall_p50_ms": 1.847,
+              "us_per_stage": 11.1,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3a: Persistent GridBar",
+              "gpu_p50_ms": 2.306,
+              "gpu_p90_ms": 2.417,
+              "gpu_p99_ms": 2.613,
+              "wall_p50_ms": 2.567,
+              "us_per_stage": 16.01,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            },
+            {
+              "tier": "T3b: Persistent EventCnt",
+              "gpu_p50_ms": 2.295,
+              "gpu_p90_ms": 2.392,
+              "gpu_p99_ms": 2.481,
+              "wall_p50_ms": 2.555,
+              "us_per_stage": 15.94,
+              "max_diff": 0.0,
+              "timeouts_or_errors": 0
+            }
+          ],
+          "g_max_t3a": 60,
+          "g_max_t3b": 60,
+          "g": 51
+        }
+      ]
+    },
+    "probe_c": {
+      "loops": 48,
+      "tg_size": 256,
+      "pso_g_max": 83,
+      "sizes": [
+        {
+          "size_mb": 1,
+          "g": 68,
+          "multi_ms": 0.142,
+          "multi_gbps": 355.2,
+          "persistent_ms": 0.095,
+          "persistent_gbps": 531.4,
+          "speedup": 1.5
+        },
+        {
+          "size_mb": 4,
+          "g": 59,
+          "multi_ms": 2.624,
+          "multi_gbps": 76.7,
+          "persistent_ms": 2.287,
+          "persistent_gbps": 88.0,
+          "speedup": 1.15
+        },
+        {
+          "size_mb": 8,
+          "g": 59,
+          "multi_ms": 3.878,
+          "multi_gbps": 103.8,
+          "persistent_ms": 3.92,
+          "persistent_gbps": 102.7,
+          "speedup": 0.99
+        },
+        {
+          "size_mb": 16,
+          "g": 59,
+          "multi_ms": 8.427,
+          "multi_gbps": 95.6,
+          "persistent_ms": 8.415,
+          "persistent_gbps": 95.7,
+          "speedup": 1.0
+        },
+        {
+          "size_mb": 24,
+          "g": 59,
+          "multi_ms": 12.938,
+          "multi_gbps": 93.4,
+          "persistent_ms": 12.96,
+          "persistent_gbps": 93.2,
+          "speedup": 1.0
+        },
+        {
+          "size_mb": 28,
+          "g": 59,
+          "multi_ms": 14.278,
+          "multi_gbps": 98.7,
+          "persistent_ms": 14.258,
+          "persistent_gbps": 98.8,
+          "speedup": 1.0
+        },
+        {
+          "size_mb": 36,
+          "g": 59,
+          "multi_ms": 19.015,
+          "multi_gbps": 95.3,
+          "persistent_ms": 18.753,
+          "persistent_gbps": 96.6,
+          "speedup": 1.01
+        },
+        {
+          "size_mb": 44,
+          "g": 59,
+          "multi_ms": 23.333,
+          "multi_gbps": 94.9,
+          "persistent_ms": 23.4,
+          "persistent_gbps": 94.6,
+          "speedup": 1.0
+        },
+        {
+          "size_mb": 48,
+          "g": 59,
+          "multi_ms": 25.589,
+          "multi_gbps": 94.4,
+          "persistent_ms": 25.901,
+          "persistent_gbps": 93.3,
+          "speedup": 0.99
+        },
+        {
+          "size_mb": 64,
+          "g": 59,
+          "multi_ms": 34.706,
+          "multi_gbps": 92.8,
+          "persistent_ms": 34.814,
+          "persistent_gbps": 92.5,
+          "speedup": 1.0
+        },
+        {
+          "size_mb": 96,
+          "g": 59,
+          "multi_ms": 56.289,
+          "multi_gbps": 85.8,
+          "persistent_ms": 59.011,
+          "persistent_gbps": 81.9,
+          "speedup": 0.95
+        },
+        {
+          "size_mb": 128,
+          "g": 59,
+          "multi_ms": 16.951,
+          "multi_gbps": 95.0,
+          "persistent_ms": 17.021,
+          "persistent_gbps": 94.6,
+          "speedup": 1.0
+        },
+        {
+          "size_mb": 256,
+          "g": 59,
+          "multi_ms": 34.252,
+          "multi_gbps": 94.0,
+          "persistent_ms": 34.34,
+          "persistent_gbps": 93.8,
+          "speedup": 1.0
+        }
+      ]
+    },
+    "probe_d": {
+      "workload_g_max": 60,
+      "runs": [
+        {
+          "occupancy": "1.00 * G_max",
+          "g": 60,
+          "gpu_p50_ms": 2.351,
+          "gpu_p90_ms": 226.741,
+          "gpu_p99_ms": 259.269,
+          "timeouts": 6,
+          "trials": 50,
+          "tier": "T3a persistent"
+        },
+        {
+          "occupancy": "0.95 * G_max",
+          "g": 57,
+          "gpu_p50_ms": 2.41,
+          "gpu_p90_ms": 231.637,
+          "gpu_p99_ms": 260.085,
+          "timeouts": 7,
+          "trials": 50,
+          "tier": "T3a persistent"
+        },
+        {
+          "occupancy": "0.90 * G_max",
+          "g": 54,
+          "gpu_p50_ms": 2.474,
+          "gpu_p90_ms": 83.706,
+          "gpu_p99_ms": 240.101,
+          "timeouts": 5,
+          "trials": 50,
+          "tier": "T3a persistent"
+        },
+        {
+          "occupancy": "0.75 * G_max",
+          "g": 45,
+          "gpu_p50_ms": 2.358,
+          "gpu_p90_ms": 2.494,
+          "gpu_p99_ms": 2.759,
+          "timeouts": 0,
+          "trials": 50,
+          "tier": "T3a persistent"
+        },
+        {
+          "occupancy": "0.50 * G_max",
+          "g": 30,
+          "gpu_p50_ms": 2.252,
+          "gpu_p90_ms": 2.614,
+          "gpu_p99_ms": 2.675,
+          "timeouts": 0,
+          "trials": 50,
+          "tier": "T3a persistent"
+        },
+        {
+          "occupancy": "GPU-ICB 0.75x",
+          "g": 45,
+          "gpu_p50_ms": 2.418,
+          "gpu_p90_ms": 2.757,
+          "gpu_p99_ms": 2.791,
+          "timeouts": 0,
+          "trials": 50,
+          "tier": "T2b GPU-ICB"
+        }
+      ],
+      "compositor_frames": 63
+    }
+  }
+}

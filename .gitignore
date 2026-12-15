@@ -2,7 +2,8 @@
 /models/
 /.venv/
 /third_party/
-/results/
+/results/*
+!/results/community/
 /paper/
 /docs/
 .DS_Store

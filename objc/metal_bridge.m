@@ -238,7 +238,7 @@ MetalCtx* metal_init(const char* shader_src, DeviceInfo* out_info) {
         }
 
         c->buf_prog_out = [dev newBufferWithLength:sizeof(ProgressOutC) options:MTLResourceStorageModeShared];
-        // Up to 4096 TGs x 32 u32 slots = 512 KB
+        // 4096 x 32 u32 slots = 512 KB: two halves of 32 slots per TG, so up to 2048 TGs
         c->buf_pingpong = [dev newBufferWithLength:4096 * 32 * sizeof(uint32_t) options:MTLResourceStorageModeShared];
 
         c->has_metal4 = 0;

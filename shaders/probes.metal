@@ -243,12 +243,15 @@ kernel void k_probe_coherence_plain(
     bool all_ok = true;
     for (uint b = 0u; b < p.num_barriers; b++) {
         uint nbr = (gid + 1u) % p.grid_size;
-        uint pre = pingpong[nbr * 32u + (tid & 31u)];
+        // Alternate halves by barrier parity: a neighbor that leaves barrier b first
+        // writes its b+1 value to the other half, so it cannot overwrite the value
+        // checked below before this TG reads it.
+        uint half_base = (b & 1u) * p.grid_size * 32u;
+        uint pre = pingpong[half_base + nbr * 32u + (tid & 31u)];
         if (pre == 0xDEADBEEFu && tid == 0u) pingpong[0] = pre;
-
         uint my_val = ((b + 1u) * 2654435761u) ^ (gid * 2246822519u) ^ (tid & 31u);
         if (tid < 32u) {
-            pingpong[gid * 32u + tid] = my_val;
+            pingpong[half_base + gid * 32u + tid] = my_val;
         }
         if (!safe_grid_barrier(st, p.grid_size, p.max_spin, tid, local_sense, ok_flag, p.reg_mode != 0u)) {
             all_ok = false;
@@ -256,7 +259,7 @@ kernel void k_probe_coherence_plain(
         }
         if (tid < 32u) {
             uint exp_val = ((b + 1u) * 2654435761u) ^ (nbr * 2246822519u) ^ tid;
-            if (pingpong[nbr * 32u + tid] != exp_val) {
+            if (pingpong[half_base + nbr * 32u + tid] != exp_val) {
                 atomic_fetch_add_explicit(&st->coherence_errs, 1u, memory_order_relaxed);
             }
         }
@@ -287,12 +290,15 @@ kernel void k_probe_coherence_coherent(
     bool all_ok = true;
     for (uint b = 0u; b < p.num_barriers; b++) {
         uint nbr = (gid + 1u) % p.grid_size;
-        uint pre = pingpong[nbr * 32u + (tid & 31u)];
+        // Alternate halves by barrier parity: a neighbor that leaves barrier b first
+        // writes its b+1 value to the other half, so it cannot overwrite the value
+        // checked below before this TG reads it.
+        uint half_base = (b & 1u) * p.grid_size * 32u;
+        uint pre = pingpong[half_base + nbr * 32u + (tid & 31u)];
         if (pre == 0xDEADBEEFu && tid == 0u) pingpong[0] = pre;
-
         uint my_val = ((b + 1u) * 2654435761u) ^ (gid * 2246822519u) ^ (tid & 31u);
         if (tid < 32u) {
-            pingpong[gid * 32u + tid] = my_val;
+            pingpong[half_base + gid * 32u + tid] = my_val;
         }
         if (!safe_grid_barrier(st, p.grid_size, p.max_spin, tid, local_sense, ok_flag, p.reg_mode != 0u)) {
             all_ok = false;
@@ -300,7 +306,7 @@ kernel void k_probe_coherence_coherent(
         }
         if (tid < 32u) {
             uint exp_val = ((b + 1u) * 2654435761u) ^ (nbr * 2246822519u) ^ tid;
-            if (pingpong[nbr * 32u + tid] != exp_val) {
+            if (pingpong[half_base + nbr * 32u + tid] != exp_val) {
                 atomic_fetch_add_explicit(&st->coherence_errs, 1u, memory_order_relaxed);
             }
         }
