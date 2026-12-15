@@ -93,7 +93,7 @@ cargo build --release
 
 Community and local Phase 0 runs under [`results/community/`](results/community/) comparing Apple Silicon GPU generations (`macOS 27.2.1`, Metal 4):
 
-| Metric (Phase 0 `metal-progress-probe`) | Apple M2 Max (`G14`, 30-core binned, 32 GB) | Apple M3 (`G15`, 10-core unbinned, 8 GB) ([`#6`](https://github.com/saurabhghatnekar/metal-megakernel/pull/6), `@r0c0y`) |
+| Metric (Phase 0 `metal-progress-probe`) | Apple M2 Max (`G14`, 30-core binned, 32 GB) | Apple M3 (`G15`, 10-core unbinned, 8 GB) ([`#6`](https://github.com/saurabhghatnekar/metal-megakernel/pull/6), [@r0c0y](https://github.com/r0c0y)) |
 |---|---:|---:|
 | **Probe A1 `G_max` (`TG=256`, `0K / 16K / 32K`)** | `338 / 85 / 23` *(binned-die dead-zone vs. `360 / 90 / 30`)* | **`120 / 40 / 20`** *(exact `120 / 40 / 20`, 0 dead-zone on unbinned die)* |
 | **Probe A2 Coherence (`plain`, NO fence -> WITH `seq_cst`)** | `2,621,440 -> 0` errs | `0 -> 0` errs *(after double-buffer WAR fix)* |
@@ -104,6 +104,9 @@ Community and local Phase 0 runs under [`results/community/`](results/community/
 Key cross-chip findings from the first M3 (`G15`) submission:
 - **Unbinned die confirms the Binned-Die Phantom Occupancy Dead-Zone hypothesis:** On the unbinned 10-core M3, `G_max` equals `overshoot_max_concurrent` to the exact integer across 15/16 Probe A1 configs (`20, 30, 40, 60, 90, 120, 240, 480`, all exact multiples of 10 cores), whereas the binned 30-core M2 Max loses 5 to 7 slots per core-group (`23` vs `30`, `54` vs `60`, `85` vs `90`).
 - **M3 Dynamic Caching non-timeout occupancy cliff:** Trivial PSO certification (`8x 64x64`) passes at `G=120` on M3, but real full-grid GEMV workloads hit a 20x+ latency cliff at `G=61` without timing out; workload-certified `G_max` (`certify_gmax`) automatically caps M3 at `G=60` (`G=51` at `0.85x`) while keeping M2 Max unchanged (`G=147`).
+
+## Contributors
+- [@r0c0y](https://github.com/r0c0y): Apple M3 (10-core GPU, 8 GB) cross-chip Phase 0 characterization, Probe A2 double-buffer coherence race fix, workload-certified `G_max` for Apple9 Dynamic Caching, and Phase 0 JSON extraction ([#6](https://github.com/saurabhghatnekar/metal-megakernel/pull/6)).
 
 ## Contributing
 Have an **M1 / M2 Ultra / M3 / M4 / M5** Mac, or want to hack on Metal 4 kernels, lossless W12 for `OLMoE`, or new MoE backends? See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the open [Issues](https://github.com/saurabhghatnekar/metal-megakernel/issues)!
